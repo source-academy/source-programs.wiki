@@ -40,7 +40,7 @@ Line address refers to start of the line metadata with reference to the heap.
 The Immix Garbage Collector is essentially a Mark-Region Garbage collector with 2 levels of granularity as well as a compaction mechanism. There are also several other bells and whistles like overflow allocation and opportunistic defragmentation.
 ## Garbage Collection
 The garbage collection mechanism goes something like this:
-```
+```js
 function garbage_collect() {
     map(roots(heap), mark);
     map(blocks(heap), free);
@@ -50,6 +50,9 @@ function garbage_collect() {
 function mark(node) {
     node.mark_slot = MARKED;
     for (child in node.children) {
+        if (is_forwarding_address(child)) {
+            child = heap[forwarding_address];
+        }
         if (child.mark_slot === UNMARKED) {
             const b = get_block(child);
             if (need_to_defrag) {
@@ -76,3 +79,6 @@ function free(block) {
 }
 
 ```
+### Marking
+All live objects that are reachable will be traversed via dfs and marked. If the defragmentation is active, the object will be copied to a free block and the garbage collector will leave behind a forwarding address.
+If this forwarding address is encountered again during the marking phase, the parent node of the object will have it's reference updated accordingly. At the end of the marking phase, we can be sure that there are no more loose pointers and the candidate block can then be freed and turned into the new headroom block.
