@@ -82,6 +82,11 @@ function free(block) {
 ### Marking
 All live objects that are reachable will be traversed via dfs and marked. If the defragmentation is active, the object will be copied to a free block and the garbage collector will leave behind a forwarding address.
 If this forwarding address is encountered again during the marking phase, the parent node of the object will have it's reference updated accordingly. At the end of the marking phase, we can be sure that there are no more loose pointers and the candidate block can then be freed and turned into the new headroom block.
+
+### Freeing
+Freeing a node consists of freeing the lines that it resides in. This is done by __setting the `LIMIT_ADDRESS` of the line to its `START_ADDRESS`__. No values are actually overwritten in favor of speed, although this can be done during development. 
+Freeing a block simply consists of changing the block state to `FREE`. 
+
 # Debugging
 Debugging is a tricky thing to do considering the possible propagation of unwanted behavior before the program fails and the absence of a stack trace. In order to improve the programmer productivity, this writer has decided to include helpful and general assertions that can be used throughout the program in order to ensure correctness and faster debugging.
 ## Assertions
