@@ -89,3 +89,142 @@ Assertions in Source makes use of the built-in `error` function. Assertion funct
 
 > Note that the assertions listed here are only a part of `*-with-mark-region-gc.js` programs. (at the point of writing, May 2020)
 
+### Naming Convention
+Assertions begin with `assert_*`. These functions do not return anything but check the validity of some given input.
+Reference functions begin with `ref_*`. These functions have return values depending on the specification, and are meant to be correct functions **not** written in machine code, so that virtual machine macros can be checked against this output.
+
+### Assertion Implementations and Documentation
+#### `assert_true`
+##### Description
+Assert input boolean to be true
+##### Parameters
+- `bool` boolean to check 
+- `msg` string to display if boolean is not true
+- `stack` list of strings that act as stack trace
+
+#### `assert_false`
+##### Description
+Assert input boolean to be false
+##### Parameters
+- `bool` boolean to check 
+- `msg` string to display if boolean is true
+- `stack` list of strings that act as stack trace
+
+#### `assert_same`
+##### Description
+Assert 2 input values to be equal (`===`)
+##### Parameters
+- `v1` first value to check
+- `v2` second value to check
+- `stack` list of strings that act as stack trace
+
+
+#### `assert_same_as_ref`
+##### Description
+Assert a given input to be equal to the output of a reference-implementation function. Useful to check correctness of one's implementation, or discover bugs in the reference implementation.
+##### Parameters
+- `v1` value to check
+- `ref_wrapper` function such that when applied to a stack, returns the output of the reference implementation. ie, `const ref_wrapper = stack => ref_mark(pair("more info on stack_trace", stack));`
+- `stack` list of strings that act as stack trace
+
+#### `ref_mark`
+##### Description
+Reference implementation for the mark algorithm, returns a list of all live nodes
+##### Parameters
+- `stack` list of strings that act as stack trace
+##### Return
+List of marked node addresses
+
+
+#### `assert_valid_address`
+##### Description
+Makes sure that input value is an address that is not undefined and not used for Block or Line metadata.
+##### Parameters
+- `address` address number
+- `stack` list of strings that act as stack trace
+
+#### `assert_valid_node`
+##### Description
+Makes sure that input value is a node that is not undefined and its children are all addressable and defined.
+##### Parameters
+- `node_address` address of node
+- `stack` list of strings that act as stack trace
+
+#### `assert_correct_env`
+##### Description
+Makes sure that input value is an environment node and all its parent are also environment nodes.
+##### Parameters
+- `env_address` address of environment node
+- `stack` list of strings that act as stack trace
+
+#### `assert_os_overflow`
+##### Description
+Ensures operand stack (OS) has a LAST_CHILD value that is within the bounds of the size of the OS node.
+##### Parameters
+- `OS` address of the OS
+- `stack` list of strings that act as stack trace
+
+
+#### `ref_get_block`
+##### Description
+Reference implementation for GET_BLOCK. Returns the address of the block that a given address is in.
+##### Parameters
+- `address` input address
+- `stack` list of strings that act as stack trace
+##### Return
+Address of block
+
+#### `ref_get_line`
+##### Description
+Reference implementation for GET_LINE. Returns the address of the line that a given address is in.
+##### Parameters
+- `address` input address
+- `stack` list of strings that act as stack trace
+##### Return
+Address of line
+
+
+#### `copy_rts`
+##### Description
+Helper function that copies current RTS values into an array
+##### Parameters
+- `top` number that is used as the top of RTS
+##### Return
+Array of copied RTS values.
+
+#### `assert_rts`
+##### Description
+That an input array is the same as current RTS, also considering the current TOP_RTS value.
+##### Parameters
+- `copy` array of values, usually a copied RTS before executing some function.
+- `stack` list of strings that act as stack trace
+
+#### `assert_lines_marked`
+##### Description
+Ensures that all lines a given node is residing in, are marked.
+##### Parameters
+- `node_address` address of a given node
+- `stack` list of strings that act as stack trace
+
+#### `assert_marked`
+##### Description
+Asserts that a node is marked
+##### Parameters
+- `mark_offset` number that determines the mark slot of the node. This can be MARK_SLOT or LINE_MARK_SLOT. Other values may work but results are not guaranteed to be meaningful.
+- `address` address of a given node
+- `stack` list of strings that act as stack trace
+
+
+#### `assert_node_marked`
+##### Description
+Asserts that a node and its corresponding lines and block are marked
+##### Parameters
+- `node_address` address of a given node
+- `stack` list of strings that act as stack trace
+
+#### `assert_unfree`
+##### Description
+Ensure that a given node and its corresponding lines and block are not freed.
+##### Parameters
+- `address` address of a given node
+- `stack` list of strings that act as stack trace
